@@ -21,6 +21,18 @@ jobs:
           flutter create --project-name tgchat --org com.tgchat --platforms=android .
           rm -rf test
           sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <queries><intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent></queries>\n    <application#' android/app/src/main/AndroidManifest.xml
+      - name: Force compileSdk 36 for plugins
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/sdk.gradle << 'GRADLE'
+          gradle.beforeProject { p ->
+            p.afterEvaluate {
+              if (p.hasProperty('android')) {
+                p.android.compileSdkVersion(36)
+              }
+            }
+          }
+          GRADLE
       - run: flutter pub get
       - name: Build
         run: >
